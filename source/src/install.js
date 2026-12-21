@@ -4,7 +4,7 @@ const APP = navigator.standalone === true || QS.has('app') || matchMedia('(displ
 const BUILD = document.querySelector('meta[name=build]').content;
 let newBuild = false, buildAt = performance.now(), copyKept = true, copyAsk = 0;
 if (QS.has('fresh')) history.replaceState(null, '', location.pathname + (QS.has('app') ? '?app' : ''));
-const canInstall = () => !APP && location.protocol !== 'file:' && (WIN || IOS || !!self.installAsk);
+const canInstall = () => !FRAMED && !APP && location.protocol !== 'file:' && (WIN || IOS || !!self.installAsk);
 const menuRedraw = () => { if (body.className === 'k' && campScr === 'main') campDraw(); };
 self.onInstallAsk = (done) => { if (done) { if (mainSee === 'install') mainSee = 'credits'; } menuRedraw(); };
 function installAsk() {
@@ -43,7 +43,7 @@ function ceremonyWidth(){
 }
 // Hand the worker the list of this build's files.
 async function offlineKeep() {
-  if (!isSecureContext || !navigator.serviceWorker || BUILD === 'dev') return;
+  if (FRAMED || !isSecureContext || !navigator.serviceWorker || BUILD === 'dev') return;
   try {
     const ask = ++copyAsk; copyKept = false; await navigator.serviceWorker.register('sw.js'); const reg = await navigator.serviceWorker.ready;
     const url = (f) => new URL(ver(f), location.href).href, files = Object.keys(VER).filter((f) => f !== 'voice.js');

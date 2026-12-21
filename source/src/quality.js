@@ -126,4 +126,6 @@ const CAM_DEFAULT = { topH: 100, topTilt: 0, back: 100, backH: 100, drone: 100, 
 try { const saved = JSON.parse(kept('scrapCamSet', '{}')); for (const k in CAM_DEFAULT) if (Number.isFinite(saved[k])) camSet[k] = Math.min(CAM_LIMITS[k][1], Math.max(CAM_LIMITS[k][0], saved[k])); } catch {}
 let optSeed = QS.has('seed') ? +QS.get('seed') : +kept('scrapSeed', 20261207);
 let optDriver = (+kept('scrapDriver', 0) | 0), optPaint = Math.min(7, Math.max(0, +kept('scrapPaint', 0) | 0));
-const optVol = { all: 0.8, music: 0.8, engine: 0.4, fx: 0.8, voice: 0.8 }; try { Object.assign(optVol, JSON.parse(kept('scrapVol', '{}'))); } catch {}
+// Highat: the game plays in a frame beside a music station, so it starts quieter.
+const FRAMED = (() => { try { return self !== top; } catch { return true; } })();
+const optVol = { all: FRAMED ? 0.45 : 0.8, music: 0.8, engine: 0.4, fx: 0.8, voice: 0.8 }; try { Object.assign(optVol, JSON.parse(kept('scrapVol', '{}'))); } catch {}

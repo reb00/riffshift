@@ -4,6 +4,7 @@ const SERVER_RESTART = 'The server is restarting. It will be back in a few secon
 const RIDER_TEXT = { out: 'This device was signed out: enter your code or start a new profile', base: 'Profiles are unavailable: multiplayer is closed for now', code: 'No player with this code', busy: 'Finish the race first', limit: 'Too many tries: wait a minute', off: 'Server unavailable', restart: SERVER_RESTART, moved: 'The profile was changed in another tab: look at it and press again', lose: '' };
 // One operation at a time in all tabs of the browser.
 function riderCall(op, more) {
+  if (FRAMED) return Promise.resolve('base'); // Highat: no race server behind this copy
   if (op === 'open' && riderOpen) return riderOpen;
   const job = navigator.locks.request('rider', () => riderSend(op, more)).catch(() => 'off');
   if (op === 'open') { riderOpen = job; job.then(() => { riderOpen = null; }); }
@@ -30,6 +31,7 @@ function topRows() {
   return topData.rows.map((r, i) => line(i + 1, r, i + 1 === topData.place)).join('') + (topData.place > topData.rows.length ? line(topData.place, topData.mine, true) : '');
 }
 async function topLoad() {
+  if (FRAMED) return; // Highat: no race server behind this copy
   const t = performance.now(); if (t - topAt < 60000) return; topAt = t; const run = topRun;
   try {
     const r = await fetch('/me', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Rider': '1' }, body: '{"op":"top"}', signal: AbortSignal.timeout(10000) });
